@@ -80,6 +80,8 @@ export const STORAGE_KEYS = {
   DL_SHOW_UNTRACKED: "dlShowUntracked",
   // Cache for new-episode startup check
   EPISODE_RELEASE_CACHE: "episodeReleaseCache",
+  // Auto-start: play a random top-rated movie on app launch
+  AUTO_START: "autoStart",
 };
 
 export const getApiKey = () => storage.get(STORAGE_KEYS.API_KEY);

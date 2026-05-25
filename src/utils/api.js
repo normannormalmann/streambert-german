@@ -426,6 +426,11 @@ function flushEgCache() {
   }, 500);
 }
 
+export const fetchTopRatedMovies = async (apiKey) => {
+  const data = await tmdbFetch("/movie/top_rated", apiKey);
+  return (data?.results || []).filter((m) => m.vote_average >= 7.5);
+};
+
 export const fetchEpisodeGroup = async (groupId, apiKey) => {
   const cache = getEgCache();
   const entry = cache[groupId];

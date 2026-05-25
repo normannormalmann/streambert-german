@@ -390,6 +390,12 @@ export default function MoviePage({
     seekBackCooldownRef.current = 0;
   }, [item.id, isWatched]);
 
+  // Auto-play when navigated here with autoPlay flag
+  useEffect(() => {
+    if (!item.autoPlay || playing || !d || restricted || isUnreleased) return;
+    handlePlay();
+  }, [item.autoPlay, d, restricted, isUnreleased, handlePlay]);
+
   // Show loader instantly when play starts
   useEffect(() => {
     if (playing) setWebviewLoading(true);

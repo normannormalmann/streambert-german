@@ -1514,6 +1514,66 @@ function StartPageSection() {
   );
 }
 
+// ── Auto-Start ────────────────────────────────────────────────────────────────
+function AutoStartSection() {
+  const [autoStart, setAutoStart] = useState(
+    () => storage.get(STORAGE_KEYS.AUTO_START) !== 0,
+  );
+  const [saved, setSaved] = useState(false);
+
+  const handleSave = () => {
+    storage.set(STORAGE_KEYS.AUTO_START, autoStart ? 1 : 0);
+    setSaved(true);
+    setTimeout(() => setSaved(false), 2000);
+  };
+
+  return (
+    <div style={{ marginBottom: 40 }}>
+      <div className="settings-section-title">Auto-Start</div>
+      <div
+        style={{
+          fontSize: 13,
+          color: "var(--text3)",
+          marginBottom: 16,
+          lineHeight: 1.6,
+        }}
+      >
+        Startet beim App-Start automatisch einen zufälligen Film mit sehr guter IMDb-Bewertung.
+      </div>
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          gap: 14,
+          padding: "16px",
+          background: "var(--surface)",
+          border: "1px solid var(--border)",
+          borderRadius: 10,
+          marginBottom: 20,
+        }}
+      >
+        <Toggle value={autoStart} onChange={setAutoStart} />
+        <div style={{ flex: 1 }}>
+          <div style={{ fontSize: 14, fontWeight: 500, color: "var(--text)" }}>
+            Zufälligen Top-Film automatisch starten
+          </div>
+          <div style={{ fontSize: 12, color: "var(--text3)", marginTop: 3, lineHeight: 1.5 }}>
+            Beim Start wird ein zufälliger Film mit TMDB-Bewertung ≥ 7,5 automatisch abgespielt.
+          </div>
+        </div>
+      </div>
+      <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+        <button className="btn btn-primary" onClick={handleSave}>
+          Save
+        </button>
+        {saved && (
+          <span style={{ fontSize: 13, color: "#48c774" }}>✓ Saved</span>
+        )}
+      </div>
+    </div>
+  );
+}
+
 // ── TMDB Metadata Language ────────────────────────────────────────────────────
 const TMDB_LANGUAGES = [
   { value: "en-US", label: "English (en-US)" },
@@ -3696,6 +3756,8 @@ export default function SettingsPage({
           <HomeLayoutSection />
           <Divider />
           <StartPageSection />
+          <Divider />
+          <AutoStartSection />
           <Divider />
           <AppearanceSection />
         </div>

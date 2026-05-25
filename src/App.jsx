@@ -13,7 +13,7 @@ import WindowTitlebar from "./components/WindowTitlebar";
 import { storage, secureStorage, STORAGE_KEYS } from "./utils/storage";
 import { applyAccentColor } from "./utils/appearance";
 import { collectBackupData } from "./utils/backup";
-import { tmdbFetch, setApiErrorHandlers } from "./utils/api";
+import { tmdbFetch, setApiErrorHandlers, fetchTopRatedMovies } from "./utils/api";
 import { clearAppCaches } from "./utils/storage";
 
 import Sidebar from "./components/Sidebar";
@@ -584,6 +584,27 @@ export default function App() {
       requestIdleCallback(() => gc(), { timeout: 2000 });
     }
   }, []);
+
+  // ── Auto-Start: play a random top-rated movie on launch ─────────────────
+  useEffect(() => {
+    if (!apiKey) return;
+    if (storage.get(STORAGE_KEYS.AUTO_START) === 0) return;
+    let cancelled = false;
+    async function autoStart() {
+      await new Promise((r) => setTimeout(r, 800));
+      if (cancelled) return;
+      try {
+        const movies = await fetchTopRatedMovies(apiKey);
+        if (cancelled || !movies.length) return;
+        const pick = movies[Math.floor(Math.random() * movies.length)];
+        if (!cancelled) navigate("movie", { ...pick, autoPlay: true });
+      } catch {
+        // silently ignore errors
+      }
+    }
+    autoStart();
+    return () => { cancelled = true; };
+  }, [apiKey, navigate]);
 
   // ── Keyboard shortcuts ────────────────────────────────────────────────────
   useEffect(() => {
