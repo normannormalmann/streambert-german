@@ -422,6 +422,24 @@ export default function MoviePage({
     };
   }, []);
 
+  // Voice-control: player commands
+  useEffect(() => {
+    const handler = (e) => {
+      const { cmd } = e.detail;
+      const js = {
+        play:    "document.querySelector('video')?.play()",
+        pause:   "document.querySelector('video')?.pause()",
+        forward: "(function(){ var v=document.querySelector('video'); if(v) v.currentTime+=30; })()",
+        rewind:  "(function(){ var v=document.querySelector('video'); if(v) v.currentTime-=10; })()",
+      }[cmd];
+      if (!js) return;
+      if (!playing && cmd === "play") { handlePlay(); return; }
+      webviewRef.current?.executeJavaScript(js).catch(() => {});
+    };
+    window.addEventListener("streambert:voice-command", handler);
+    return () => window.removeEventListener("streambert:voice-command", handler);
+  }, [playing, handlePlay]);
+
   // Attach webview load events so we know when the new source has painted
   useEffect(() => {
     if (!playing) return;

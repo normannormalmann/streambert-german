@@ -82,6 +82,8 @@ export const STORAGE_KEYS = {
   EPISODE_RELEASE_CACHE: "episodeReleaseCache",
   // Auto-start: play a random top-rated movie on app launch
   AUTO_START: "autoStart",
+  // Voice control: push-to-talk speech recognition
+  VOICE_CONTROL: "voiceControl",
 };
 
 export const getApiKey = () => storage.get(STORAGE_KEYS.API_KEY);

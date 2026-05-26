@@ -242,6 +242,13 @@ function createWindow() {
     },
   );
 
+  // Allow microphone access for Web Speech API (voice control).
+  session.defaultSession.setPermissionRequestHandler(
+    (_webContents, permission, callback) => {
+      callback(permission === "media");
+    },
+  );
+
   // -- Lazy session setup ----------------------------------------------------
   // Player/trailer sessions are configured on the first webview attach or
   // when the pop-out window opens, whichever comes first.

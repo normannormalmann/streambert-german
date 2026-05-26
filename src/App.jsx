@@ -15,6 +15,7 @@ import { applyAccentColor } from "./utils/appearance";
 import { collectBackupData } from "./utils/backup";
 import { tmdbFetch, setApiErrorHandlers, fetchTopRatedMovies } from "./utils/api";
 import { clearAppCaches } from "./utils/storage";
+import { useVoiceControl } from "./utils/useVoiceControl";
 
 import Sidebar from "./components/Sidebar";
 import SearchModal from "./components/SearchModal";
@@ -605,6 +606,50 @@ export default function App() {
     autoStart();
     return () => { cancelled = true; };
   }, [apiKey, navigate]);
+
+  // ── Voice control ─────────────────────────────────────────────────────────
+  const voiceEnabled = storage.get(STORAGE_KEYS.VOICE_CONTROL) !== 0;
+  const voice = useVoiceControl({ enabled: voiceEnabled });
+
+  // Push-to-talk: hold V to listen
+  useEffect(() => {
+    if (!voiceEnabled || !voice.supported) return;
+    const onDown = (e) => {
+      if (e.key !== "v" || e.repeat || e.target.closest("input,textarea,select")) return;
+      voice.start();
+    };
+    const onUp = (e) => { if (e.key === "v") voice.stop(); };
+    window.addEventListener("keydown", onDown);
+    window.addEventListener("keyup", onUp);
+    return () => {
+      window.removeEventListener("keydown", onDown);
+      window.removeEventListener("keyup", onUp);
+    };
+  }, [voiceEnabled, voice]);
+
+  // Handle app-level voice commands
+  useEffect(() => {
+    const handler = (e) => {
+      const { cmd, query } = e.detail;
+      if (cmd === "home")      { navigate("home"); return; }
+      if (cmd === "library")   { navigate("history"); return; }
+      if (cmd === "settings")  { navigate("settings"); return; }
+      if (cmd === "downloads") { navigate("downloads"); return; }
+      if (cmd === "back")      { navigateBack(); return; }
+      if (cmd === "search")    { setShowSearch(true); return; }
+      if (cmd === "random" && apiKey) {
+        fetchTopRatedMovies(apiKey)
+          .then((movies) => {
+            if (!movies.length) return;
+            const pick = movies[Math.floor(Math.random() * movies.length)];
+            navigate("movie", { ...pick, autoPlay: true });
+          })
+          .catch(() => {});
+      }
+    };
+    window.addEventListener("streambert:voice-command", handler);
+    return () => window.removeEventListener("streambert:voice-command", handler);
+  }, [navigate, navigateBack, apiKey]);
 
   // ── Keyboard shortcuts ────────────────────────────────────────────────────
   useEffect(() => {
@@ -1297,6 +1342,39 @@ export default function App() {
         {showShortcuts && (
           <KeyboardShortcutsModal onClose={() => setShowShortcuts(false)} />
         )}
+
+        {/* Voice-control listening indicator */}
+        {voiceEnabled && voice.supported && voice.listening && (
+          <div
+            style={{
+              position: "fixed",
+              bottom: 24,
+              right: 24,
+              zIndex: 9999,
+              display: "flex",
+              alignItems: "center",
+              gap: 10,
+              background: "var(--surface)",
+              border: "1px solid var(--red)",
+              borderRadius: 24,
+              padding: "8px 16px",
+              boxShadow: "0 4px 20px rgba(0,0,0,0.4)",
+              animation: "voice-pulse 1.2s ease-in-out infinite",
+            }}
+          >
+            <span style={{ fontSize: 18 }}>🎙</span>
+            <span style={{ fontSize: 13, fontWeight: 600, color: "var(--red)" }}>
+              Höre zu…
+            </span>
+          </div>
+        )}
+
+        <style>{`
+          @keyframes voice-pulse {
+            0%, 100% { box-shadow: 0 4px 20px rgba(0,0,0,0.4), 0 0 0 0 rgba(var(--red-rgb,220,50,50), 0.5); }
+            50% { box-shadow: 0 4px 20px rgba(0,0,0,0.4), 0 0 0 8px rgba(var(--red-rgb,220,50,50), 0); }
+          }
+        `}</style>
       </div>
     </ErrorBoundary>
   );

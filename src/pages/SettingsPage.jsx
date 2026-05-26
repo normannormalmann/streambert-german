@@ -1574,6 +1574,131 @@ function AutoStartSection() {
   );
 }
 
+// ── Voice Control ─────────────────────────────────────────────────────────────
+const VOICE_COMMANDS = [
+  { cmd: "play / abspielen",    desc: "Wiedergabe starten" },
+  { cmd: "pause / anhalten",    desc: "Pausieren" },
+  { cmd: "vor / forward",       desc: "+30 Sekunden" },
+  { cmd: "rewind / zurückspulen", desc: "−10 Sekunden" },
+  { cmd: "home / startseite",   desc: "Zur Startseite" },
+  { cmd: "bibliothek / library",desc: "Zur Bibliothek" },
+  { cmd: "einstellungen",       desc: "Zu den Einstellungen" },
+  { cmd: "downloads",           desc: "Zu den Downloads" },
+  { cmd: "rückgängig",          desc: "Zurück navigieren" },
+  { cmd: "zufällig / random",   desc: "Zufälligen Top-Film starten" },
+  { cmd: "suche [Titel]",       desc: "Suchmodal öffnen" },
+];
+
+function VoiceControlSection() {
+  const [enabled, setEnabled] = useState(
+    () => storage.get(STORAGE_KEYS.VOICE_CONTROL) !== 0,
+  );
+  const [saved, setSaved] = useState(false);
+  const supported =
+    typeof window !== "undefined" &&
+    !!(window.SpeechRecognition || window.webkitSpeechRecognition);
+
+  const handleSave = () => {
+    storage.set(STORAGE_KEYS.VOICE_CONTROL, enabled ? 1 : 0);
+    setSaved(true);
+    setTimeout(() => setSaved(false), 2000);
+  };
+
+  return (
+    <div style={{ marginBottom: 40 }}>
+      <div className="settings-section-title">Sprachsteuerung</div>
+      <div
+        style={{ fontSize: 13, color: "var(--text3)", marginBottom: 16, lineHeight: 1.6 }}
+      >
+        Steuere die App per Sprache.{" "}
+        <strong style={{ color: "var(--text)" }}>V</strong>-Taste gedrückt halten → Befehl sprechen → loslassen.
+        {!supported && (
+          <span style={{ color: "var(--red)", display: "block", marginTop: 6 }}>
+            ⚠ Web Speech API wird in diesem Browser nicht unterstützt.
+          </span>
+        )}
+      </div>
+
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          gap: 14,
+          padding: "16px",
+          background: "var(--surface)",
+          border: "1px solid var(--border)",
+          borderRadius: 10,
+          marginBottom: 20,
+        }}
+      >
+        <Toggle value={enabled} onChange={setEnabled} />
+        <div style={{ flex: 1 }}>
+          <div style={{ fontSize: 14, fontWeight: 500, color: "var(--text)" }}>
+            Sprachsteuerung aktivieren
+          </div>
+          <div style={{ fontSize: 12, color: "var(--text3)", marginTop: 3 }}>
+            Push-to-Talk · Deutsch &amp; Englisch · Web Speech API
+          </div>
+        </div>
+      </div>
+
+      {enabled && (
+        <div
+          style={{
+            background: "var(--surface)",
+            border: "1px solid var(--border)",
+            borderRadius: 10,
+            padding: 16,
+            marginBottom: 20,
+          }}
+        >
+          <div
+            style={{ fontSize: 12, fontWeight: 600, color: "var(--text3)", marginBottom: 10, textTransform: "uppercase", letterSpacing: 1 }}
+          >
+            Verfügbare Befehle
+          </div>
+          <div
+            style={{
+              display: "grid",
+              gridTemplateColumns: "repeat(auto-fill, minmax(240px, 1fr))",
+              gap: "6px 20px",
+            }}
+          >
+            {VOICE_COMMANDS.map(({ cmd, desc }) => (
+              <div key={cmd} style={{ display: "flex", gap: 8, alignItems: "baseline" }}>
+                <code
+                  style={{
+                    fontSize: 12,
+                    background: "var(--surface2)",
+                    border: "1px solid var(--border)",
+                    borderRadius: 4,
+                    padding: "1px 6px",
+                    color: "var(--text)",
+                    whiteSpace: "nowrap",
+                    flexShrink: 0,
+                  }}
+                >
+                  {cmd}
+                </code>
+                <span style={{ fontSize: 12, color: "var(--text3)" }}>{desc}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+        <button className="btn btn-primary" onClick={handleSave}>
+          Save
+        </button>
+        {saved && (
+          <span style={{ fontSize: 13, color: "#48c774" }}>✓ Saved</span>
+        )}
+      </div>
+    </div>
+  );
+}
+
 // ── TMDB Metadata Language ────────────────────────────────────────────────────
 const TMDB_LANGUAGES = [
   { value: "en-US", label: "English (en-US)" },
@@ -3758,6 +3883,8 @@ export default function SettingsPage({
           <StartPageSection />
           <Divider />
           <AutoStartSection />
+          <Divider />
+          <VoiceControlSection />
           <Divider />
           <AppearanceSection />
         </div>
